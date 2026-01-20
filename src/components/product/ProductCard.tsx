@@ -4,22 +4,25 @@ import { motion } from "framer-motion";
 import { Plus, Heart, Eye } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/context/CartContext";
+import { useWishlist } from "@/context/WishlistContext";
 import { Product } from "@/data/products";
 import { toast } from "sonner";
 
-interface ProductCardEnhancedProps {
+interface ProductCardProps {
   product: Product;
 }
 
-const ProductCardEnhanced = ({ product }: ProductCardEnhancedProps) => {
+const ProductCard = ({ product }: ProductCardProps) => {
   const { addToCart } = useCart();
+  const { addToWishlist, removeFromWishlist, isInWishlist } = useWishlist();
   const [isHovered, setIsHovered] = useState(false);
-  const [isWishlisted, setIsWishlisted] = useState(false);
+
+  const isWishlisted = isInWishlist(product.id);
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    
+
     const defaultSize = product.sizes?.[0];
     addToCart({
       id: product.id,
@@ -35,8 +38,11 @@ const ProductCardEnhanced = ({ product }: ProductCardEnhancedProps) => {
   const handleWishlist = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    setIsWishlisted(!isWishlisted);
-    toast.success(isWishlisted ? "Removed from wishlist" : "Added to wishlist");
+    if (isWishlisted) {
+      removeFromWishlist(product.id);
+    } else {
+      addToWishlist(product);
+    }
   };
 
   return (
@@ -55,15 +61,15 @@ const ProductCardEnhanced = ({ product }: ProductCardEnhancedProps) => {
             alt={product.name}
             className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
           />
-          
+
           {/* Overlay */}
-          <motion.div 
+          <motion.div
             className="absolute inset-0 bg-gradient-to-t from-foreground/30 via-transparent to-transparent"
             initial={{ opacity: 0 }}
             animate={{ opacity: isHovered ? 1 : 0 }}
             transition={{ duration: 0.3 }}
           />
-          
+
           {/* Badges */}
           <div className="absolute top-4 left-4 flex flex-col gap-2">
             {product.isNew && (
@@ -85,35 +91,35 @@ const ProductCardEnhanced = ({ product }: ProductCardEnhancedProps) => {
 
           {/* Wishlist Button */}
           <motion.button
-            className="absolute top-4 right-4 p-2.5 rounded-full bg-background/80 backdrop-blur-sm"
+            className="absolute top-4 right-4 p-2.5 rounded-full bg-background/80 backdrop-blur-sm shadow-soft"
             onClick={handleWishlist}
             whileHover={{ scale: 1.1 }}
             whileTap={{ scale: 0.9 }}
           >
-            <Heart 
-              className={`w-4 h-4 transition-colors ${isWishlisted ? "fill-primary text-primary" : "text-foreground"}`} 
+            <Heart
+              className={`w-4 h-4 transition-colors ${isWishlisted ? "fill-primary text-primary" : "text-foreground"}`}
             />
           </motion.button>
-          
+
           {/* Quick Actions */}
-          <motion.div 
+          <motion.div
             className="absolute bottom-4 left-4 right-4 flex gap-2"
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: isHovered ? 1 : 0, y: isHovered ? 0 : 10 }}
             transition={{ duration: 0.2 }}
           >
-            <Button 
+            <Button
               variant="glass"
-              className="flex-1 backdrop-blur-md bg-background/90 text-foreground hover:bg-background"
+              className="flex-1 backdrop-blur-md bg-background/90 text-foreground hover:bg-background h-10"
               onClick={handleAddToCart}
             >
               <Plus className="w-4 h-4 mr-1" />
               Add to Bag
             </Button>
-            <Button 
+            <Button
               variant="glass"
               size="icon"
-              className="backdrop-blur-md bg-background/90 text-foreground hover:bg-background"
+              className="backdrop-blur-md bg-background/90 text-foreground hover:bg-background h-10 w-10"
               asChild
             >
               <Link to={`/product/${product.id}`} onClick={(e) => e.stopPropagation()}>
@@ -122,10 +128,10 @@ const ProductCardEnhanced = ({ product }: ProductCardEnhancedProps) => {
             </Button>
           </motion.div>
         </div>
-        
+
         {/* Product Info */}
-        <div className="space-y-1">
-          <p className="text-xs uppercase tracking-wider text-muted-foreground">{product.subcategory}</p>
+        <div className="space-y-1 px-1">
+          <p className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground font-medium">{product.subcategory}</p>
           <h3 className="font-serif text-lg font-medium text-foreground group-hover:text-primary transition-colors line-clamp-1">
             {product.name}
           </h3>
@@ -134,19 +140,19 @@ const ProductCardEnhanced = ({ product }: ProductCardEnhancedProps) => {
               {product.price.toLocaleString()} TND
             </p>
             {product.originalPrice && (
-              <p className="text-sm text-muted-foreground line-through">
+              <p className="text-xs text-muted-foreground line-through opacity-70">
                 {product.originalPrice.toLocaleString()} TND
               </p>
             )}
           </div>
-          
+
           {/* Color swatches */}
           {product.colors && product.colors.length > 1 && (
             <div className="flex items-center gap-1.5 pt-2">
               {product.colors.map((color) => (
                 <div
                   key={color.name}
-                  className="w-4 h-4 rounded-full border border-border"
+                  className="w-3.5 h-3.5 rounded-full border border-border/50"
                   style={{ backgroundColor: color.hex }}
                   title={color.name}
                 />
@@ -159,4 +165,4 @@ const ProductCardEnhanced = ({ product }: ProductCardEnhancedProps) => {
   );
 };
 
-export default ProductCardEnhanced;
+export default ProductCard;

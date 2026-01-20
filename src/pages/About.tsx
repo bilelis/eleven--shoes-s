@@ -1,9 +1,6 @@
 import { motion } from "framer-motion";
 import { MapPin, Heart, Star, Award } from "lucide-react";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
-import MobileBottomNav from "@/components/MobileBottomNav";
-import { useCart } from "@/context/CartContext";
+import MainLayout from "@/components/layout/MainLayout";
 
 const values = [
   {
@@ -24,16 +21,12 @@ const values = [
 ];
 
 const About = () => {
-  const { totalItems } = useCart();
-
   return (
-    <div className="min-h-screen bg-background">
-      <Navbar cartCount={totalItems} />
-      
+    <MainLayout>
       {/* Hero */}
-      <section className="pt-24 md:pt-32 pb-16 md:pb-24 relative overflow-hidden">
+      <section className="pb-16 md:pb-24 relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-secondary via-background to-primary/5" />
-        <div className="container mx-auto px-4 relative z-10">
+        <div className="container mx-auto px-4 relative z-10 pt-16 md:pt-24">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
@@ -44,8 +37,8 @@ const About = () => {
             <h1 className="font-serif text-4xl md:text-5xl lg:text-6xl font-semibold mb-6">
               Where Elegance Meets Craftsmanship
             </h1>
-            <p className="text-lg text-muted-foreground leading-relaxed">
-              Born from a passion for timeless style and exceptional quality, ElevenShoes brings 
+            <p className="text-lg text-muted-foreground leading-relaxed font-serif italic">
+              Born from a passion for timeless style and exceptional quality, ElevenShoes brings
               French-inspired elegance to Tunisia's vibrant fashion scene.
             </p>
           </motion.div>
@@ -63,8 +56,8 @@ const About = () => {
               transition={{ duration: 0.6 }}
             >
               <div className="relative">
-                <div className="aspect-[4/5] rounded-3xl overflow-hidden bg-secondary">
-                  <img 
+                <div className="aspect-[4/5] rounded-3xl overflow-hidden bg-secondary shadow-medium">
+                  <img
                     src="https://images.unsplash.com/photo-1441984904996-e0b6ba687e04?w=800"
                     alt="Our atelier"
                     className="w-full h-full object-cover"
@@ -82,28 +75,30 @@ const About = () => {
               transition={{ duration: 0.6, delay: 0.2 }}
               className="space-y-6"
             >
-              <h2 className="font-serif text-3xl md:text-4xl font-semibold">
+              <h2 className="font-serif text-3xl md:text-4xl font-semibold text-primary">
                 A Journey of Style
               </h2>
-              <div className="space-y-4 text-muted-foreground leading-relaxed">
+              <div className="space-y-6 text-muted-foreground leading-relaxed text-lg">
                 <p>
-                  ElevenShoes was founded with a simple belief: that everyone deserves access to 
+                  ElevenShoes was founded with a simple belief: that everyone deserves access to
                   beautifully crafted accessories that make them feel confident and elegant.
                 </p>
                 <p>
-                  From our boutique in Rue Raoued Plage, we've been curating a collection of 
-                  premium handbags and sneakers that blend French sophistication with 
+                  From our boutique in Rue Raoued Plage, we've been curating a collection of
+                  premium handbags and sneakers that blend French sophistication with
                   Mediterranean warmth.
                 </p>
                 <p>
-                  Each piece in our collection is carefully selected for its quality, design, 
-                  and ability to stand the test of time. We believe in slow fashion – pieces 
+                  Each piece in our collection is carefully selected for its quality, design,
+                  and ability to stand the test of time. We believe in slow fashion – pieces
                   that you'll love wearing today and treasure for years to come.
                 </p>
               </div>
-              <div className="flex items-center gap-2 text-primary pt-4">
-                <MapPin className="w-5 h-5" />
-                <span className="font-medium">Rue Raoued Plage, Tunisia</span>
+              <div className="flex items-center gap-3 text-primary pt-6 border-t border-border/50">
+                <div className="w-10 h-10 rounded-full bg-primary/5 flex items-center justify-center">
+                  <MapPin className="w-5 h-5" />
+                </div>
+                <span className="font-semibold text-sm tracking-wide uppercase">Rue Raoued Plage, Tunisia</span>
               </div>
             </motion.div>
           </div>
@@ -111,20 +106,18 @@ const About = () => {
       </section>
 
       {/* Values */}
-      <section className="py-16 md:py-24 bg-secondary/30">
+      <section className="py-24 bg-secondary/20">
         <div className="container mx-auto px-4">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="text-center mb-12"
+            className="text-center mb-16"
           >
-            <h2 className="font-serif text-3xl md:text-4xl font-semibold mb-4">
+            <h2 className="font-serif text-3xl md:text-5xl font-semibold mb-4">
               Our Values
             </h2>
-            <p className="text-muted-foreground max-w-xl mx-auto">
-              The principles that guide everything we do
-            </p>
+            <div className="h-1 w-20 bg-primary/20 rounded-full mx-auto" />
           </motion.div>
 
           <div className="grid md:grid-cols-3 gap-8">
@@ -135,13 +128,13 @@ const About = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: index * 0.1 }}
-                className="bg-background rounded-3xl p-8 text-center shadow-elegant"
+                className="bg-background rounded-3xl p-10 text-center shadow-soft hover:shadow-medium transition-shadow border border-border/30"
               >
-                <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-6">
-                  <value.icon className="w-8 h-8 text-primary" />
+                <div className="w-20 h-20 rounded-2xl bg-primary/5 flex items-center justify-center mx-auto mb-8 transform rotate-3 hover:rotate-0 transition-transform">
+                  <value.icon className="w-10 h-10 text-primary" />
                 </div>
-                <h3 className="font-serif text-xl font-semibold mb-3">{value.title}</h3>
-                <p className="text-muted-foreground">{value.description}</p>
+                <h3 className="font-serif text-2xl font-semibold mb-4 text-foreground">{value.title}</h3>
+                <p className="text-muted-foreground leading-relaxed">{value.description}</p>
               </motion.div>
             ))}
           </div>
@@ -149,36 +142,38 @@ const About = () => {
       </section>
 
       {/* CTA */}
-      <section className="py-16 md:py-24">
+      <section className="py-24">
         <div className="container mx-auto px-4">
           <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
+            initial={{ opacity: 0, scale: 0.98 }}
             whileInView={{ opacity: 1, scale: 1 }}
             viewport={{ once: true }}
-            className="bg-gradient-to-br from-primary to-primary/80 rounded-3xl p-8 md:p-16 text-center text-primary-foreground"
+            className="bg-primary rounded-[3rem] p-12 md:p-24 text-center text-primary-foreground relative overflow-hidden shadow-elegant"
           >
-            <h2 className="font-serif text-3xl md:text-4xl font-semibold mb-4">
-              Join Our Journey
-            </h2>
-            <p className="text-primary-foreground/80 max-w-xl mx-auto mb-8">
-              Follow us on Instagram for style inspiration, new arrivals, and behind-the-scenes 
-              glimpses of the ElevenShoes world.
-            </p>
-            <a
-              href="https://instagram.com/_elevenshoes_"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 bg-background text-foreground px-8 py-3 rounded-full font-medium hover:bg-background/90 transition-colors"
-            >
-              @_elevenshoes_
-            </a>
+            <div className="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
+            <div className="absolute bottom-0 left-0 w-64 h-64 bg-black/10 rounded-full blur-3xl translate-y-1/2 -translate-x-1/2" />
+
+            <div className="relative z-10">
+              <h2 className="font-serif text-4xl md:text-5xl lg:text-6xl font-semibold mb-6">
+                Join Our Journey
+              </h2>
+              <p className="text-primary-foreground/80 max-w-2xl mx-auto mb-12 text-lg md:text-xl font-serif italic">
+                Follow us on Instagram for style inspiration, new arrivals, and behind-the-scenes
+                glimpses of the ElevenShoes world.
+              </p>
+              <a
+                href="https://instagram.com/_elevenshoes_"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-3 bg-white text-primary px-10 py-5 rounded-full font-bold hover:bg-white/90 transition-all hover:scale-105 active:scale-95 shadow-soft"
+              >
+                @_elevenshoes_
+              </a>
+            </div>
           </motion.div>
         </div>
       </section>
-
-      <Footer />
-      <MobileBottomNav />
-    </div>
+    </MainLayout>
   );
 };
 

@@ -11,69 +11,69 @@ export default defineConfig(({ mode }) => ({
   server: {
     host: "::",
     port: 8080,
-    proxy: {
-      '/api': {
-        target: 'http://localhost:3000', // Placeholder, we will handle it with middleware below
-        bypass: (req, res, options) => {
-          // Custom middleware to handle API calls locally
+  },
+  plugins: [
+    react(),
+    {
+      name: 'api-mock-server',
+      configureServer(server) {
+        server.middlewares.use(async (req, res, next) => {
           if (req.url === '/api/send-email' && req.method === 'POST') {
             let body = '';
-            req.on('data', chunk => {
-              body += chunk.toString();
-            });
-            req.on('end', async () => {
-              try {
-                const { items, totalPrice, customer } = JSON.parse(body);
-                // Hardcoded key for local dev convenience as per user session
-                const resend = new Resend('re_eeLwJ2fT_9KYbjofUm7SdpHcD1WWE8ocb');
+            for await (const chunk of req) {
+              body += chunk;
+            }
 
-                const { data, error } = await resend.emails.send({
-                  from: 'onboarding@resend.dev',
-                  to: ['beastfun75@gmail.com'],
-                  subject: `New Order from ${customer.firstName} ${customer.lastName}`,
-                  html: `
-                   <h1>New Order Received</h1>
-                   <h2>Customer Details</h2>
-                   <p><strong>Name:</strong> ${customer.firstName} ${customer.lastName}</p>
-                   <p><strong>Phone:</strong> ${customer.phone}</p>
-                   <p><strong>Address:</strong> ${customer.address}, ${customer.governorate}</p>
-                   
-                   <h2>Order Summary</h2>
-                   <ul>
-                     ${items.map(item => `
-                       <li>
-                         ${item.name} (Size: ${item.size}) x ${item.quantity} - ${item.price * item.quantity} TND
-                       </li>
-                     `).join('')}
-                   </ul>
-                   
-                   <h3>Total: ${totalPrice.toLocaleString()} TND</h3>
-                   <p><strong>Payment Method:</strong> ${customer.paymentMethod === 'cod' ? 'Cash on Delivery' : customer.paymentMethod}</p>
-                 `,
-                });
+            try {
+              const { items, totalPrice, customer } = JSON.parse(body);
+              const orderId = `ORD-${Math.random().toString(36).substr(2, 9).toUpperCase()}`;
 
-                if (error) {
-                  console.error('Resend error:', error);
-                  res.statusCode = 400;
-                  res.end(JSON.stringify({ error }));
-                  return;
-                }
+              // Local mock email via Resend
+              const resend = new Resend('re_eeLwJ2fT_9KYbjofUm7SdpHcD1WWE8ocb');
+              const { data, error } = await resend.emails.send({
+                from: 'onboarding@resend.dev',
+                to: ['beastfun75@gmail.com'],
+                subject: `🚨 NEW ORDER RECEIVED - ${orderId}`,
+                html: `
+                  <div style="font-family: sans-serif; max-width: 600px; padding: 20px;">
+                    <h1 style="color: #4A0E0E;">New Order Notification</h1>
+                    <p><strong>Order ID:</strong> ${orderId}</p>
+                    <p><strong>Customer:</strong> ${customer.firstName} ${customer.lastName}</p>
+                    <p><strong>Phone:</strong> ${customer.phone}</p>
+                    <p><strong>Email:</strong> ${customer.email}</p>
+                    <p><strong>Address:</strong> ${customer.address}, ${customer.governorate}</p>
+                    <hr/>
+                    <h3>Items</h3>
+                    <ul>
+                      ${items.map(item => `<li>${item.name} (Taille: ${item.size}) x ${item.quantity} - ${item.price} TND</li>`).join('')}
+                    </ul>
+                    <h2>Total: ${totalPrice.toLocaleString()} TND</h2>
+                  </div>
+                `,
+              });
 
+              if (error) {
+                res.statusCode = 400;
                 res.setHeader('Content-Type', 'application/json');
-                res.end(JSON.stringify({ message: 'Order sent successfully', data }));
-              } catch (err) {
-                console.error('Server error:', err);
-                res.statusCode = 500;
-                res.end(JSON.stringify({ error: 'Internal server error' }));
+                res.end(JSON.stringify({ error }));
+                return;
               }
-            });
-            return true; // Bypass the proxy
+
+              res.statusCode = 200;
+              res.setHeader('Content-Type', 'application/json');
+              res.end(JSON.stringify({ message: 'Order sent successfully', orderId, data }));
+            } catch (err) {
+              res.statusCode = 500;
+              res.setHeader('Content-Type', 'application/json');
+              res.end(JSON.stringify({ error: 'Internal server error' }));
+            }
+            return;
           }
-        }
+          next();
+        });
       }
     }
-  },
-  plugins: [react()].filter(Boolean),
+  ].filter(Boolean),
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
